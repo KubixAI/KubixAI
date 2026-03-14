@@ -5,6 +5,7 @@ import { SocialProof } from "@/components/SocialProof";
 import { PipelineSection } from "@/components/PipelineSection";
 import { ToolsGrid } from "@/components/ToolsGrid";
 import { ResultsSection } from "@/components/ResultsSection";
+import { InstallationSection } from "@/components/InstallationSection";
 import { ComparisonTable } from "@/components/ComparisonTable";
 import { PricingSection } from "@/components/PricingSection";
 import { OpenSourceSection } from "@/components/OpenSourceSection";
@@ -23,6 +24,7 @@ function App() {
         <ToolsGrid />
         <div className="section-divider" />
         <ResultsSection />
+        <InstallationSection />
         <ComparisonTable />
         <PricingSection />
         <div className="section-divider" />

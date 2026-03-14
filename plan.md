@@ -146,10 +146,26 @@
 
 ---
 
+## Recent Updates (Latest Session)
+
+### ✅ Installation Section Added
+- **New component:** `InstallationSection.js` with three copyable command blocks
+- **Position:** Inserted before ComparisonTable section (as requested: "before 100x cheaper")
+- **Features:**
+  - Individual copy buttons for each command (git clone, cd kubix, bash setup.sh)
+  - Toast notifications on successful copy
+  - Terminal-style design with numbered badges (1, 2, 3)
+  - Scroll-triggered animations using Framer Motion
+  - Fully responsive (desktop + mobile tested)
+  - Green accent hover glows matching theme
+- **Integration:** Download button in Hero now scrolls smoothly to #installation
+- **Testing:** ✅ All functionality verified via automated playwright tests + screenshots
+
 ## Next Actions
 1. ✅ Completed: Implement tokens/fonts, full section build, backend leads API, wiring, and E2E tests.
-2. (Optional) Add a live interactive demo and richer hardware/case study content (Phase 3).
-3. (Optional) Production hardening: performance, accessibility, analytics, and spam protection (Phase 4).
+2. ✅ Completed: Installation section with copyable commands and Download button integration.
+3. (Optional) Add a live interactive demo and richer hardware/case study content (Phase 3).
+4. (Optional) Production hardening: performance, accessibility, analytics, and spam protection (Phase 4).
 
 ---
 

@@ -68,7 +68,7 @@ export const HeroSection = () => {
               className="flex flex-wrap gap-4 mb-8"
             >
               <a
-                href="#"
+                href="#installation"
                 data-testid="hero-download-button"
                 className="inline-flex items-center gap-2.5 font-mono text-sm font-medium tracking-wide uppercase px-7 py-3.5 rounded-xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] btn-glow"
               >
