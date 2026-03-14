@@ -184,7 +184,7 @@ export const WaitlistForm = () => {
                 ) : (
                   <>
                     <Send size={16} />
-                    Join Waitlist
+                    Book a Demo
                   </>
                 )}
               </button>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Download } from 'lucide-react';
 
 const LOGO_URL = 'https://customer-assets.emergentagent.com/job_5ba1b6b4-30f0-4512-a624-96c969a370d5/artifacts/tbrvzfe4_image.png';
 
@@ -56,17 +56,18 @@ export const Navbar = () => {
         <div className="hidden md:flex items-center gap-3">
           <a
             href="#waitlist"
-            data-testid="nav-join-waitlist-button"
+            data-testid="nav-book-demo-button"
             className="font-display text-sm px-4 py-2 rounded-lg border border-[hsl(var(--border))] text-[hsl(var(--fg-muted))] hover:border-[rgba(163,230,53,0.4)] hover:text-[hsl(var(--fg))] transition-colors duration-200"
           >
-            Join Waitlist
+            Book a Demo
           </a>
           <a
-            href="#waitlist"
-            data-testid="nav-request-demo-button"
-            className="font-display text-sm px-4 py-2 rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-medium btn-glow"
+            href="#"
+            data-testid="nav-download-button"
+            className="inline-flex items-center gap-2 font-display text-sm px-4 py-2 rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-medium btn-glow"
           >
-            Book a Demo
+            <Download size={14} />
+            Download
           </a>
         </div>
 
@@ -103,14 +104,15 @@ export const Navbar = () => {
               onClick={() => setMobileOpen(false)}
               className="font-display text-sm text-center px-4 py-2.5 rounded-lg border border-[hsl(var(--border))] text-[hsl(var(--fg-muted))]"
             >
-              Join Waitlist
+              Book a Demo
             </a>
             <a
-              href="#waitlist"
+              href="#"
               onClick={() => setMobileOpen(false)}
-              className="font-display text-sm text-center px-4 py-2.5 rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-medium"
+              className="inline-flex items-center justify-center gap-2 font-display text-sm text-center px-4 py-2.5 rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-medium"
             >
-              Book a Demo
+              <Download size={14} />
+              Download
             </a>
           </div>
         </motion.div>

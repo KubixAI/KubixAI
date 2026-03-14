@@ -1,157 +1,119 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Cpu, Zap, Shield } from 'lucide-react';
-
-const LOGO_URL = 'https://customer-assets.emergentagent.com/job_5ba1b6b4-30f0-4512-a624-96c969a370d5/artifacts/tbrvzfe4_image.png';
+import { Download, ArrowRight, Cpu, Zap, Shield } from 'lucide-react';
+import { WireframeMesh } from './WireframeMesh';
+import { KubixTerminal } from './KubixTerminal';
 
 export const HeroSection = () => {
   return (
     <section
       data-testid="hero-section"
-      className="relative min-h-screen flex items-center overflow-hidden pt-20"
+      className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden pt-20 pb-10"
     >
-      {/* Background effects */}
-      <div className="absolute inset-0 grid-pattern" />
-      <div className="hero-glow glow-pulse" />
-      <div className="absolute top-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-[radial-gradient(circle,rgba(34,197,94,0.08)_0%,transparent_70%)] pointer-events-none" />
+      {/* Wireframe Mesh Background */}
+      <div className="absolute inset-0 z-0">
+        <WireframeMesh />
+      </div>
 
-      <div className="relative z-10 mx-auto w-[var(--container)] py-[var(--section-py)]">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Left: Text content */}
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--bg-elev-1))] mb-6">
-                <span className="w-2 h-2 rounded-full bg-[hsl(var(--primary))] animate-pulse" />
-                <span className="font-mono text-[11px] tracking-[0.1em] uppercase text-[hsl(var(--fg-muted))]">
-                  Now in Beta
-                </span>
-              </div>
+      {/* Subtle gradient overlay for readability */}
+      <div className="absolute inset-0 z-[1] bg-gradient-to-b from-[hsl(222,47%,5%,0.3)] via-transparent to-[hsl(222,47%,5%,0.7)]" />
 
-              {/* Headline */}
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-6xl font-bold tracking-[-0.03em] leading-[1.1] mb-6">
-                The AI{' '}
-                <span className="gradient-text">GPU Performance</span>{' '}
-                Engineer
-              </h1>
-
-              {/* Subtitle */}
-              <p className="font-body text-base sm:text-lg text-[hsl(var(--fg-muted))] max-w-lg mb-8 leading-relaxed">
-                Profiles, diagnoses, patches, and verifies your GPU workloads.
-                Make every team's models run{' '}
-                <span className="text-[hsl(var(--fg))] font-medium">2-10x faster</span>{' '}
-                without $2M/year CUDA engineers.
-              </p>
-
-              {/* CTAs */}
-              <div className="flex flex-wrap gap-4 mb-10">
-                <a
-                  href="#waitlist"
-                  data-testid="hero-request-demo-button"
-                  className="inline-flex items-center gap-2 font-display text-sm font-medium px-6 py-3 rounded-xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] btn-glow"
-                >
-                  Book a Demo
-                  <ArrowRight size={16} />
-                </a>
-                <a
-                  href="#pipeline"
-                  data-testid="hero-view-pipeline-button"
-                  className="inline-flex items-center gap-2 font-display text-sm font-medium px-6 py-3 rounded-xl border border-[hsl(var(--border))] text-[hsl(var(--fg-muted))] hover:border-[rgba(163,230,53,0.4)] hover:text-[hsl(var(--fg))] transition-colors duration-200"
-                >
-                  See How It Works
-                </a>
-              </div>
-
-              {/* Micro-metrics */}
-              <div className="flex flex-wrap gap-3">
-                {[
-                  { icon: Cpu, text: 'B200 + MI300X' },
-                  { icon: Zap, text: 'NSight Compute' },
-                  { icon: Shield, text: 'Bitwise Verified' },
-                ].map((item, i) => (
-                  <div
-                    key={i}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[hsl(var(--bg-elev-1))] border border-[hsl(var(--border))]"
-                  >
-                    <item.icon size={14} className="text-[hsl(var(--primary))]" />
-                    <span className="font-mono text-[11px] tracking-wide text-[hsl(var(--fg-muted))]">
-                      {item.text}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
+      {/* Content */}
+      <div className="relative z-10 mx-auto w-[var(--container)] flex flex-col items-center text-center">
+        {/* Badge */}
+        <motion.div
+          initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[rgba(163,230,53,0.3)] bg-[hsl(var(--bg-elev-1),0.8)] mb-8">
+            <span className="w-2 h-2 rounded-full bg-[hsl(var(--primary))] animate-pulse" />
+            <span className="font-mono text-[11px] tracking-[0.12em] uppercase text-[hsl(var(--primary))]">
+              Kubix.ai v1.0 is live
+            </span>
           </div>
+        </motion.div>
 
-          {/* Right: Terminal Visual */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
+        {/* Headline */}
+        <motion.h1
+          initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-[-0.03em] leading-[1.05] mb-6 max-w-4xl"
+        >
+          Make every model{' '}
+          <br className="hidden sm:block" />
+          <span className="gradient-text">run 2-10x faster.</span>
+        </motion.h1>
+
+        {/* Subtitle */}
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.25 }}
+          className="font-body text-base sm:text-lg text-[hsl(var(--fg-muted))] max-w-2xl mb-10 leading-relaxed"
+        >
+          An AI-powered GPU kernel optimization platform that profiles,
+          diagnoses, patches, and verifies workloads — without needing
+          $2M/year CUDA engineers.
+        </motion.p>
+
+        {/* CTAs */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.35 }}
+          className="flex flex-wrap justify-center gap-4 mb-8"
+        >
+          <a
+            href="#"
+            data-testid="hero-download-button"
+            className="inline-flex items-center gap-2.5 font-mono text-sm font-medium tracking-wide uppercase px-7 py-3.5 rounded-xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] btn-glow"
           >
-            <div className="relative">
-              {/* Glow behind terminal */}
-              <div className="absolute -inset-4 rounded-2xl bg-[radial-gradient(circle,rgba(163,230,53,0.08)_0%,transparent_70%)] pointer-events-none" />
-              
-              {/* Terminal */}
-              <div className="code-block terminal-scanline relative">
-                <div className="code-block-header">
-                  <div className="code-dot bg-[#ff5f57]" />
-                  <div className="code-dot bg-[#febc2e]" />
-                  <div className="code-dot bg-[#28c840]" />
-                  <span className="ml-3 font-mono text-xs text-[hsl(var(--code-dim))]">
-                    kubix -- terminal
-                  </span>
-                </div>
-                <div className="p-5 font-mono text-xs sm:text-sm leading-relaxed space-y-3">
-                  <div>
-                    <span className="text-[hsl(var(--primary))]">$</span>
-                    <span className="text-[hsl(var(--code-fg))]"> kubix agent --template attention_optimization</span>
-                  </div>
-                  <div className="text-[hsl(var(--code-dim))]">
-                    <span className="text-yellow-400">●</span> Profiling kernel on B200...
-                  </div>
-                  <div className="text-[hsl(var(--code-dim))]">
-                    <span className="text-[hsl(var(--primary))]">✓</span> Collected 14 hardware metrics
-                    <span className="text-[hsl(var(--code-dim))] ml-2">2.1s</span>
-                  </div>
-                  <div className="text-[hsl(var(--code-dim))]">
-                    <span className="text-[hsl(var(--primary))]">✓</span> Diagnosed: memory-bound @ 62% BW
-                  </div>
-                  <div className="text-[hsl(var(--code-dim))]">
-                    <span className="text-[hsl(var(--primary))]">✓</span> Generated optimized kernel
-                    <span className="text-[hsl(var(--code-dim))] ml-2">36% fewer PTX instructions</span>
-                  </div>
-                  <div className="text-[hsl(var(--code-dim))]">
-                    <span className="text-[hsl(var(--primary))]">✓</span> Verified correctness: bitwise-exact
-                  </div>
-                  <div className="mt-2 pt-2 border-t border-[hsl(var(--code-border))]">
-                    <span className="text-[hsl(var(--primary))]">✓</span>
-                    <span className="text-[hsl(var(--fg))] font-medium"> Result: 11.65x faster</span>
-                    <span className="text-[hsl(var(--code-dim))] ml-2">than baseline</span>
-                  </div>
-                  <div className="mt-1">
-                    <span className="text-[hsl(var(--primary))]">$</span>
-                    <span className="cursor-blink text-[hsl(var(--primary))] ml-1">_</span>
-                  </div>
-                </div>
-              </div>
+            <Download size={16} />
+            Download IDE
+          </a>
+          <a
+            href="#waitlist"
+            data-testid="hero-book-demo-button"
+            className="inline-flex items-center gap-2.5 font-mono text-sm font-medium tracking-wide uppercase px-7 py-3.5 rounded-xl border border-[hsl(var(--border))] text-[hsl(var(--fg-muted))] hover:border-[rgba(163,230,53,0.4)] hover:text-[hsl(var(--fg))] transition-colors duration-200 bg-[hsl(var(--bg),0.5)] nav-blur"
+          >
+            Book a Demo
+          </a>
+        </motion.div>
 
-              {/* Floating logo accent */}
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute -top-6 -right-6 w-16 h-16 opacity-60"
-              >
-                <img src={LOGO_URL} alt="" className="w-full h-full" />
-              </motion.div>
+        {/* Micro-metrics */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.45 }}
+          className="flex flex-wrap justify-center gap-3 mb-14"
+        >
+          {[
+            { icon: Cpu, text: 'B200 + MI300X' },
+            { icon: Zap, text: 'NSight Compute' },
+            { icon: Shield, text: 'Bitwise Verified' },
+          ].map((item, i) => (
+            <div
+              key={i}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[hsl(var(--bg-elev-1),0.6)] border border-[hsl(var(--border),0.5)]"
+            >
+              <item.icon size={13} className="text-[hsl(var(--primary))]" />
+              <span className="font-mono text-[10px] tracking-wide text-[hsl(var(--fg-muted))]">
+                {item.text}
+              </span>
             </div>
-          </motion.div>
-        </div>
+          ))}
+        </motion.div>
+
+        {/* Kubix Terminal */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-2xl"
+        >
+          <KubixTerminal />
+        </motion.div>
       </div>
     </section>
   );
