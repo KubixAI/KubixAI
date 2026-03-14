@@ -1,4 +1,5 @@
 import "@/App.css";
+import { Routes, Route } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { SocialProof } from "@/components/SocialProof";
@@ -10,11 +11,11 @@ import { PricingSection } from "@/components/PricingSection";
 import { OpenSourceSection } from "@/components/OpenSourceSection";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import { Footer } from "@/components/Footer";
+import { ProfilerPage } from "@/components/ProfilerPage";
 
-function App() {
+function LandingPage() {
   return (
-    <div className="noise-overlay min-h-screen bg-[hsl(var(--bg))]">
-      <Navbar />
+    <>
       <main>
         <HeroSection />
         <SocialProof />
@@ -30,7 +31,21 @@ function App() {
         <WaitlistForm />
       </main>
       <Footer />
-    </div>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={
+        <div className="noise-overlay min-h-screen bg-[hsl(var(--bg))]">
+          <Navbar />
+          <LandingPage />
+        </div>
+      } />
+      <Route path="/profiler" element={<ProfilerPage />} />
+    </Routes>
   );
 }
 

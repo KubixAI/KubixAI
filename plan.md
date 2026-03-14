@@ -1,17 +1,23 @@
-# plan.md — Kubix.ai Landing Page (Updated)
+# plan.md — Kubix.ai Landing Page + GPU Profiler Integration (Updated)
 
 ## Objectives
-- Build a **modern, dark-theme, tech/AI landing page** for **Kubix.ai (AI GPU Performance Engineer)** inspired by **wafer.ai** UI/animations.
-- Communicate Kubix’s value prop clearly: **Profile → Diagnose → Patch → Verify** with credible proof (speedups, tools, hardware support).
-- Provide a minimal backend for **waitlist/demo/contact** submission (FastAPI + MongoDB) with a clean UX.
-- Deliver a responsive, animation-rich V1 (grid/circuit feel, terminal + code blocks, glow accents, smooth scroll) using modern tech typography.
+- Maintain the shipped **Kubix.ai dark-theme landing page** (wafer.ai-inspired) and minimal **waitlist/demo backend**.
+- Integrate the open-source **GPU Profiler** (from https://github.com/RightNow-AI/gpu-profiler) into the main Kubix app **as a route** (`/profiler`) while **preserving profiler functionality and feature code**.
+- Provide a seamless user experience:
+  - Navbar CTA updated to **Profiler** and navigates within the app
+  - Profiler appears as a **full-page experience** inside the Kubix app
+  - Consistent **Kubix branding** (replace RightNow/RightNow AI references where appropriate)
+  - Apply Kubix theme styling without breaking profiler behavior
 
-**Current status:** ✅ Phase 2 is complete. Frontend + backend shipped, end-to-end tests passed 100%.
+**Current status:**
+- ✅ Landing page + backend: complete, wired, tested (Phase 2 complete).
+- ✅ GPU Profiler repo: cloned into `/app/profiler` and confirmed to be a **Next.js 15 + TypeScript** app using App Router (`/app/profiler/app/*`).
+- ⏳ Profiler integration into the main React + Vite app: not yet implemented.
 
 ---
 
 ## Phase 1 — Core Feature POC (Skip)
-- Not required: landing page + simple form submission is predictable; proceeded directly to V1 build.
+- Not required previously: landing page + simple form submission is predictable; proceeded directly to V1 build.
 
 **Status:** ✅ Skipped as planned.
 
@@ -100,27 +106,61 @@
 
 ---
 
-## Phase 3 — Feature Expansion (Post-V1)
+## Phase 3 — GPU Profiler Integration (Next.js app embedded as Kubix route)
 
-### User Stories (Expansion)
-1. As a visitor, I want a **live interactive demo** (sample profiler upload view) without needing my own files.
-2. As a visitor, I want to compare **NVIDIA vs AMD** support quickly and confidently.
-3. As a visitor, I want to see a **workflow diagram** of agent loop (Profile→Diagnose→Patch→Verify) for clarity.
-4. As a visitor, I want richer **case studies** with before/after metrics.
-5. As an operator, I want leads forwarded to email/Slack so I can respond fast.
+### User Stories (Integration)
+1. As a visitor, I can click **Profiler** in the Kubix navbar and navigate to `/profiler` **within the same app**.
+2. As a visitor, I can use the GPU Profiler with **all original features intact** (file upload, parsing, D3 visualizations, exports/sharing).
+3. As a visitor, I experience the profiler as a **full-page Kubix product surface** (not a pop-up), with consistent branding.
+4. As a developer/operator, I can run the landing page + profiler together locally and in deployment without fragile manual steps.
 
 ### Implementation Steps
-- Add “GPU Profiler” interactive mock:
-  - Upload `.ncu-rep/.nsys/.json` and render sample insights client-side.
-  - Include bundled sample traces for instant demo.
-- Add expanded hardware section:
-  - B200/H100/A100 + MI300X badges and short copy.
-- Add case study pages (static routes) + improved SEO metadata.
-- Add optional notifications:
-  - Email/Slack webhook on new lead submission.
-- Run second end-to-end test pass.
 
-**Status:** ⏳ Not started.
+**A. Setup & Service Integration (preserve functionality)**
+- ✅ Confirmed profiler is a separate Next.js project in `/app/profiler` using Next 15 + TypeScript.
+- ⏳ Run profiler as a separate service on **port 3001**:
+  - Add a supervisor/process entry for `npm install` (if needed) and `npm run dev -- -p 3001` (or equivalent Next port config).
+  - Ensure environment compatibility (Node 18+).
+- ⏳ Add a new route in the main React + Vite app:
+  - Install `react-router-dom` if not already present, or use existing routing if present.
+  - Create a `/profiler` route that renders a **full-page iframe** pointing to `http://localhost:3001` (dev) / deployed profiler URL (prod).
+  - Add loading skeleton + error state if iframe fails.
+  - Ensure iframe fills viewport below the Kubix navbar (or optionally hide Kubix navbar on that route).
+- ⏳ Update navigation:
+  - Replace the Navbar “Book a Demo” CTA with **Profiler** linking to `/profiler`.
+  - Keep “Book a Demo” accessible elsewhere (e.g., in hero CTA / footer) to avoid conversion loss.
+
+**B. Theming & Rebranding (without breaking features)**
+- ⏳ Apply Kubix theme to the profiler UI primarily by editing profiler styles (preferred over runtime injection):
+  - Update `/app/profiler/app/globals.css` tokens to match Kubix palette (matte dark + lime accents) while retaining existing class structure (e.g., `.rn-input`, `.rn-button`, `.rn-chip`).
+  - Ensure readability and keep changes CSS-only as much as possible to minimize feature risk.
+- ⏳ Rebrand RightNow → Kubix where appropriate:
+  - Update profiler metadata/title/description in `/app/profiler/app/layout.tsx`.
+  - Update header copy in `/app/profiler/app/components/header.tsx` (“made by RightNow AI” → “by Kubix.ai”; external links updated).
+  - Maintain attribution to the open-source repo via a GitHub link, but ensure primary product branding is Kubix.
+- ⏳ Align typography:
+  - Keep JetBrains Mono for code/metrics.
+  - Optionally introduce Space Grotesk for headings in profiler header/hero-like elements if it doesn’t change layout drastically.
+
+**C. Deployment & Routing Hardening**
+- ⏳ Ensure production routing works:
+  - Decide/provide profiler base URL in production (same domain via reverse proxy or separate subdomain).
+  - If reverse proxying, configure `/profiler-app/*` → Next.js service and point iframe accordingly.
+  - Validate CSP/X-Frame-Options allow embedding (Next defaults typically allow; confirm no headers prevent iframe usage).
+
+**D. Testing & Polish**
+- ⏳ Verify core profiler flows end-to-end inside iframe:
+  - Upload supported file types (.nvprof, .nsys-rep, .json) and confirm parsing/visualizations render.
+  - Validate exports, share links, and interactions (zoom/hover) behave correctly.
+- ⏳ UX polish:
+  - Add route-level page title “Kubix GPU Profiler”.
+  - Add a lightweight top-of-page toolbar (optional) for “Back to Kubix” or “Request Demo” without disrupting profiler.
+- ⏳ Run a final testing agent pass to confirm:
+  - Navbar navigation to `/profiler`
+  - Profiler iframe loads and is usable
+  - No regressions on landing page and lead submission
+
+**Status:** ⏳ Not started (repo present + inspected).
 
 ---
 
@@ -136,6 +176,7 @@
 ### Implementation Steps
 - Lighthouse/perf pass:
   - Optimize images, audit animation cost, and consider code splitting.
+  - Consider lazy-loading the profiler iframe route and providing a lightweight loading state.
 - Accessibility pass:
   - ARIA, keyboard navigation, focus states, reduced motion.
 - Add analytics (Plausible or similar) + CTA event tracking.
@@ -147,9 +188,11 @@
 ---
 
 ## Next Actions
-1. ✅ Completed: Implement tokens/fonts, full section build, backend leads API, wiring, and E2E tests.
-2. (Optional) Add a live interactive demo and richer hardware/case study content (Phase 3).
-3. (Optional) Production hardening: performance, accessibility, analytics, and spam protection (Phase 4).
+1. ✅ Completed: Landing page V1 (tokens/fonts/sections), backend leads API, wiring, and E2E tests.
+2. ⏳ Start Phase 3A: Add supervisor/service for Next.js profiler on port 3001.
+3. ⏳ Add `/profiler` route in React app with full-page iframe + update Navbar CTA to “Profiler”.
+4. ⏳ Apply Kubix theme + rebrand text in profiler (CSS + minimal component copy changes).
+5. ⏳ Validate functionality + run a final end-to-end test pass.
 
 ---
 
@@ -158,5 +201,7 @@
 - ✅ Smooth animations without layout shift; reduced-motion behavior supported.
 - ✅ Fully responsive (mobile → desktop) with readable typography and consistent spacing.
 - ✅ Demo/waitlist form reliably stores leads in MongoDB and shows clear success/error states.
-- ✅ Content clearly communicates Kubix’s pipeline, tools, proof points, and pricing in <2 minutes of scrolling.
 - ✅ End-to-end tests: **100% pass** (backend + frontend).
+- ⏳ GPU Profiler accessible at `/profiler` as a **separate page route** in the Kubix app.
+- ⏳ GPU Profiler features behave identically to the upstream repo (upload, parse, visualizations, export/share).
+- ⏳ Profiler UI is rebranded to Kubix.ai and visually consistent with Kubix theme without breaking functionality.

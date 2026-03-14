@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Menu, X, Download } from 'lucide-react';
 
@@ -54,13 +55,13 @@ export const Navbar = () => {
 
         {/* CTAs */}
         <div className="hidden md:flex items-center gap-3">
-          <a
-            href="#waitlist"
-            data-testid="nav-book-demo-button"
+          <Link
+            to="/profiler"
+            data-testid="nav-profiler-button"
             className="font-display text-sm px-4 py-2 rounded-lg border border-[hsl(var(--border))] text-[hsl(var(--fg-muted))] hover:border-[rgba(163,230,53,0.4)] hover:text-[hsl(var(--fg))] transition-colors duration-200"
           >
-            Book a Demo
-          </a>
+            Profiler
+          </Link>
           <a
             href="#"
             data-testid="nav-download-button"
@@ -99,13 +100,13 @@ export const Navbar = () => {
             </a>
           ))}
           <div className="flex flex-col gap-3 mt-4 pt-4 border-t border-[hsl(var(--border))]">
-            <a
-              href="#waitlist"
+            <Link
+              to="/profiler"
               onClick={() => setMobileOpen(false)}
               className="font-display text-sm text-center px-4 py-2.5 rounded-lg border border-[hsl(var(--border))] text-[hsl(var(--fg-muted))]"
             >
-              Book a Demo
-            </a>
+              Profiler
+            </Link>
             <a
               href="#"
               onClick={() => setMobileOpen(false)}

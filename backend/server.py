@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Request
+from fastapi.responses import Response
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -9,6 +10,7 @@ from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+import httpx
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -110,6 +112,55 @@ async def get_leads():
             created_at=lead.get('created_at', '')
         ))
     return result
+
+
+# Profiler proxy endpoint - catch all paths including assets
+@app.api_route("/profiler/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
+@app.get("/profiler")
+async def proxy_profiler(request: Request, path: str = ""):
+    """Proxy requests to the Next.js profiler service running on port 3001"""
+    profiler_url = f"http://localhost:3001/{path}"
+    
+    # Get query params
+    query_string = str(request.query_params) if request.query_params else ""
+    if query_string:
+        profiler_url += f"?{query_string}"
+    
+    async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
+        # Forward the request
+        try:
+            # Prepare headers, but remove host header to avoid conflicts
+            headers = {k: v for k, v in request.headers.items() if k.lower() not in ['host', 'content-length']}
+            
+            if request.method == "GET":
+                response = await client.get(profiler_url, headers=headers)
+            elif request.method == "POST":
+                body = await request.body()
+                response = await client.post(profiler_url, content=body, headers=headers)
+            else:
+                response = await client.request(
+                    request.method,
+                    profiler_url,
+                    content=await request.body(),
+                    headers=headers
+                )
+            
+            # Prepare response headers
+            response_headers = dict(response.headers)
+            # Remove headers that shouldn't be proxied
+            for header in ['content-encoding', 'transfer-encoding', 'connection']:
+                response_headers.pop(header, None)
+            
+            # Return the response
+            return Response(
+                content=response.content,
+                status_code=response.status_code,
+                headers=response_headers,
+                media_type=response.headers.get('content-type')
+            )
+        except httpx.RequestError as e:
+            logger.error(f"Profiler proxy error: {str(e)}")
+            raise HTTPException(status_code=503, detail=f"Profiler service unavailable: {str(e)}")
 
 
 # Include the router in the main app

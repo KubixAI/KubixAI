@@ -1,26 +1,10 @@
 [
   {
-    "content": "Swap button labels: 'Join Waitlist' → 'Book a Demo', 'Book a Demo' → 'Download'",
+    "content": "Test profiler integration: navigation, file upload, visualizations, and exports",
     "status": "completed"
   },
   {
-    "content": "Add geometric wireframe mesh background animation to Hero (like wafer.ai)",
-    "status": "completed"
-  },
-  {
-    "content": "Redesign terminal with ASCII KUBIX art + typing animation loop",
-    "status": "completed"
-  },
-  {
-    "content": "Upgrade paragraph fonts to modern AI-world font (Sora/Exo 2)",
-    "status": "completed"
-  },
-  {
-    "content": "Restructure Hero layout to center-aligned (matching reference)",
-    "status": "completed"
-  },
-  {
-    "content": "Test all changes end-to-end",
-    "status": "pending"
+    "content": "Run comprehensive testing via testing agent for full integration",
+    "status": "in_progress"
   }
 ]
