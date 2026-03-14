@@ -1,9 +1,14 @@
-import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
+import { Zap } from 'lucide-react';
 
-const companyLogos = [
-  'NVIDIA', 'AMD', 'Intel', 'Meta', 'Google', 'OpenAI',
-  'Microsoft', 'Apple', 'Tesla', 'Anthropic', 'DeepMind', 'Databricks'
+const featuresList = [
+  "ZERO SHOT OPTIMIZATION",
+  "REAL-TIME DIAGNOSTICS",
+  "AUTOMATED PTX PATCHING",
+  "TENSOR CORE ANALYSIS",
+  "10X THROUGHPUT",
+  "CUDA KERNEL PROFILING",
 ];
 
 const backers = [
@@ -22,31 +27,21 @@ export const SocialProof = () => {
       data-testid="social-proof-marquee"
       className="py-16 md:py-20 border-y border-[hsl(var(--border))] bg-[hsl(var(--bg-elev-1),0.5)]"
     >
-      <div className="mx-auto w-[var(--container)]">
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.5 }}
-          className="font-mono text-[11px] tracking-[0.15em] uppercase text-center text-[hsl(var(--fg-muted))] mb-8"
-        >
-          Trusted by GPU engineers at
-        </motion.p>
-      </div>
-
-      {/* Logo Marquee */}
+      {/* Highlights Marquee */}
       <div className="relative overflow-hidden">
         {/* Edge fades */}
         <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-[hsl(222,47%,5%)] to-transparent z-10" />
         <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-[hsl(222,47%,5%)] to-transparent z-10" />
 
         <div className="flex animate-marquee">
-          {[...companyLogos, ...companyLogos].map((name, i) => (
+          {[...featuresList, ...featuresList].map((feature, i) => (
             <div
-              key={`${name}-${i}`}
-              className="flex-shrink-0 mx-8 md:mx-12 flex items-center"
+              key={`${feature}-${i}`}
+              className="flex-shrink-0 mx-6 md:mx-10 flex items-center gap-3"
             >
-              <span className="font-display text-base md:text-lg font-medium text-[hsl(var(--fg-muted),0.4)] hover:text-[hsl(var(--fg-muted),0.7)] transition-colors duration-300 whitespace-nowrap">
-                {name}
+              <Zap size={14} className="text-[hsl(var(--primary))] flex-shrink-0" />
+              <span className="font-mono text-sm md:text-base font-semibold tracking-[0.08em] text-[hsl(var(--fg-muted),0.6)] hover:text-[hsl(var(--primary))] transition-colors duration-300 whitespace-nowrap">
+                {feature}
               </span>
             </div>
           ))}
