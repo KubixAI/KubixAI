@@ -1,30 +1,30 @@
 [
   {
     "content": "Phase 2: Get design guidelines from design agent",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Install frontend dependencies (framer-motion, etc.)",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Build backend (leads API + health)",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Build frontend - all landing page sections",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Add animations, transitions, and polish",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: All user stories covered in Development",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: End to End Testing using Testing Agent",
-    "status": "pending"
+    "status": "in_progress"
   }
 ]
