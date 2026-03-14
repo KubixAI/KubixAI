@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 const KUBIX_ASCII = `
  \u2588\u2588\u2557  \u2588\u2588\u2557\u2588\u2588\u2557   \u2588\u2588\u2557\u2588\u2588\u2588\u2588\u2588\u2588\u2557 \u2588\u2588\u2557\u2588\u2588\u2557  \u2588\u2588\u2557
@@ -58,59 +58,67 @@ export const KubixTerminal = () => {
   const [typingText, setTypingText] = useState('');
   const [cursorVisible, setCursorVisible] = useState(true);
   const scrollRef = useRef(null);
-  const abortRef = useRef(false);
-  const startedRef = useRef(false);
 
+  // Cursor blink
   useEffect(() => {
-    const cursorInterval = setInterval(() => setCursorVisible(v => !v), 530);
-    return () => clearInterval(cursorInterval);
+    const id = setInterval(() => setCursorVisible(v => !v), 530);
+    return () => clearInterval(id);
   }, []);
 
+  // Main animation loop using a cancellable approach
   useEffect(() => {
-    if (startedRef.current) return;
-    startedRef.current = true;
+    let cancelled = false;
 
-    const wait = (ms) => new Promise(r => {
-      const id = setTimeout(r, ms);
-      return () => clearTimeout(id);
-    });
+    const wait = (ms) =>
+      new Promise((resolve) => {
+        const id = setTimeout(() => resolve(), ms);
+        // Store timeout id so we can conceptually cancel
+        if (cancelled) clearTimeout(id);
+      });
 
     const typeCmd = async (text) => {
       for (let i = 0; i <= text.length; i++) {
-        if (abortRef.current) return;
+        if (cancelled) return;
         setTypingText(text.slice(0, i));
-        await wait(22 + Math.random() * 18);
+        await new Promise((r) => setTimeout(r, 22 + Math.random() * 18));
       }
     };
 
     const run = async () => {
-      while (!abortRef.current) {
+      // Small initial delay to let component mount
+      await wait(500);
+
+      while (!cancelled) {
         setLines([]);
         setTypingText('');
 
         for (const seq of sequences) {
-          if (abortRef.current) return;
+          if (cancelled) return;
 
-          // Type the command
+          // Type the command character by character
           await typeCmd(seq.cmd);
+          if (cancelled) return;
           await wait(400);
 
-          // Move command to lines
-          setLines(prev => [...prev, { text: seq.cmd, color: 'cmd' }]);
+          // Move typed command into lines
+          setLines((prev) => [...prev, { text: seq.cmd, color: 'cmd' }]);
           setTypingText('');
 
           // Show responses one by one
           for (const resp of seq.responses) {
-            if (abortRef.current) return;
+            if (cancelled) return;
             await wait(resp.wait);
-            setLines(prev => [...prev, { text: resp.text, color: resp.color }]);
+            if (cancelled) return;
+            setLines((prev) => [...prev, { text: resp.text, color: resp.color }]);
           }
 
           // Pause between commands
+          if (cancelled) return;
           await wait(3000);
         }
 
-        // Pause before restart
+        // Pause before full restart
+        if (cancelled) return;
         await wait(2000);
       }
     };
@@ -118,10 +126,11 @@ export const KubixTerminal = () => {
     run();
 
     return () => {
-      abortRef.current = true;
+      cancelled = true;
     };
   }, []);
 
+  // Auto-scroll
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -129,7 +138,7 @@ export const KubixTerminal = () => {
   }, [lines, typingText]);
 
   return (
-    <div className="code-block w-full max-w-2xl mx-auto" data-testid="kubix-terminal">
+    <div className="code-block w-full" data-testid="kubix-terminal">
       <div className="code-block-header">
         <div className="code-dot bg-[#ff5f57]" />
         <div className="code-dot bg-[#febc2e]" />
@@ -154,7 +163,7 @@ export const KubixTerminal = () => {
         {/* Output area */}
         <div
           ref={scrollRef}
-          className="font-mono text-xs sm:text-sm leading-relaxed max-h-[200px] sm:max-h-[240px] overflow-y-auto terminal-scrollbar space-y-0.5"
+          className="font-mono text-xs sm:text-sm leading-relaxed max-h-[200px] sm:max-h-[260px] overflow-y-auto terminal-scrollbar space-y-0.5"
         >
           {lines.map((line, i) => (
             <div key={i} className={colorMap[line.color] || 'text-[hsl(210,40%,92%)]'}>
