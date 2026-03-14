@@ -99,88 +99,110 @@ const ProfileVisual = ({ isInView }) => {
 };
 
 /* ═══════════════════════════════════════════════
-   02 / DIAGNOSE — Code diff + explanation + typing
+   02 / DIAGNOSE — Character-by-character typing code
    ═══════════════════════════════════════════════ */
-const beforeCode = [
-  { text: '  output[i] = input[i] * scale;', color: 'dim' },
-  { text: '}', color: 'dim' },
+const diagnoseAllLines = [
+  { text: '> Analyzing kernel: matmul_f32_4096x4096', color: 'cmd' },
+  { text: '', color: 'dim', pause: 400 },
+  { text: '  Bottleneck: MEMORY BOUND', color: 'highlight', pause: 500 },
+  { text: '  - L2 cache hit rate: 34% (expected >60%)', color: 'dim', pause: 200 },
+  { text: '  - HBM bandwidth: 1.2 TB/s of 3.35 TB/s', color: 'dim', pause: 200 },
+  { text: '  - Register pressure: 128 regs/thread', color: 'dim', pause: 200 },
+  { text: '    limiting occupancy to 6 blocks/SM', color: 'dimmer', pause: 200 },
+  { text: '', color: 'dim', pause: 300 },
+  { text: '  Root cause: Uncoalesced memory access', color: 'green', pause: 400 },
+  { text: '  pattern in inner loop (stride = 4096)', color: 'green', pause: 200 },
+  { text: '', color: 'dim', pause: 300 },
+  { text: '  Fix: Tile to shared memory, 32x32 blocks', color: 'highlight', pause: 400 },
+  { text: '  Use float4 coalesced loads', color: 'highlight', pause: 200 },
+  { text: '', color: 'dim', pause: 400 },
+  { text: '  Expected speedup: 1.5-2x', color: 'green', pause: 0 },
 ];
 
-const afterCode = [
-  { text: '// After: use shared memory tiling', color: 'comment' },
-  { text: '__shared__ float tile[TILE_SIZE];', color: 'keyword' },
-  { text: 'for (int t = 0; t < N; t += TILE_SIZE) {', color: 'keyword' },
-  { text: '  tile[threadIdx.x] = input[t + threadIdx.x];', color: 'normal' },
-  { text: '  __syncthreads();', color: 'keyword' },
-  { text: '  // Process tile...', color: 'comment' },
-  { text: '}', color: 'normal' },
-];
-
-const explanationLines = [
-  'This tiling approach should improve L2 cache locality and reduce global memory bandwidth pressure.',
-  'Based on similar kernels, you can expect a 1.5-2x speedup.',
-  '',
-  'You can verify by re-profiling and checking if L2 hit rate improves.',
-];
-
-const codeColorMap = {
-  dim: 'text-[hsl(215,20%,45%)]',
-  comment: 'text-[hsl(84,84%,55%)] italic',
-  keyword: 'text-[hsl(200,80%,65%)]',
-  normal: 'text-[hsl(210,40%,88%)]',
+const diagnoseColorMap = {
+  cmd: 'text-[hsl(210,40%,92%)]',
+  dim: 'text-[hsl(215,20%,60%)]',
+  dimmer: 'text-[hsl(215,20%,50%)]',
+  green: 'text-[hsl(84,84%,55%)]',
+  highlight: 'text-white font-medium',
 };
 
 const DiagnoseVisual = ({ isInView }) => {
-  const [beforeVisible, setBeforeVisible] = useState(0);
-  const [afterVisible, setAfterVisible] = useState(0);
-  const [explanationVisible, setExplanationVisible] = useState(0);
+  const [completedLines, setCompletedLines] = useState([]);
+  const [currentLineIdx, setCurrentLineIdx] = useState(-1);
+  const [typedChars, setTypedChars] = useState(0);
   const [showInput, setShowInput] = useState(false);
   const [inputText, setInputText] = useState('');
+  const [cursorOn, setCursorOn] = useState(true);
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    const id = setInterval(() => setCursorOn(v => !v), 530);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (!isInView) return;
     let cancelled = false;
-
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
     const run = async () => {
-      await wait(300);
-      // Show before code
-      for (let i = 1; i <= beforeCode.length; i++) {
-        if (cancelled) return;
-        setBeforeVisible(i);
-        await wait(200);
-      }
       await wait(500);
-      // Show after code line by line
-      for (let i = 1; i <= afterCode.length; i++) {
+
+      for (let li = 0; li < diagnoseAllLines.length; li++) {
         if (cancelled) return;
-        setAfterVisible(i);
-        await wait(180);
+        const line = diagnoseAllLines[li];
+
+        // Set current line
+        setCurrentLineIdx(li);
+
+        // Empty line - just pause
+        if (!line.text) {
+          setTypedChars(0);
+          await wait(line.pause || 200);
+          setCompletedLines(prev => [...prev, line]);
+          setCurrentLineIdx(-1);
+          continue;
+        }
+
+        // Type character by character
+        for (let c = 0; c <= line.text.length; c++) {
+          if (cancelled) return;
+          setTypedChars(c);
+          await wait(14 + Math.random() * 10);
+        }
+
+        // Pause after line complete
+        await wait(line.pause || 150);
+
+        // Move to completed
+        setCompletedLines(prev => [...prev, line]);
+        setCurrentLineIdx(-1);
+        setTypedChars(0);
       }
-      await wait(600);
-      // Show explanation
-      for (let i = 1; i <= explanationLines.length; i++) {
-        if (cancelled) return;
-        setExplanationVisible(i);
-        await wait(350);
-      }
-      await wait(400);
+
+      // Show input
+      await wait(500);
       if (cancelled) return;
       setShowInput(true);
-      // Type placeholder text
-      await wait(300);
+      await wait(400);
       const placeholder = 'Ask anything about GPU optimization...';
       for (let i = 0; i <= placeholder.length; i++) {
         if (cancelled) return;
         setInputText(placeholder.slice(0, i));
-        await wait(30);
+        await wait(28);
       }
     };
 
     run();
     return () => { cancelled = true; };
   }, [isInView]);
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [completedLines, typedChars]);
+
+  const currentLine = currentLineIdx >= 0 ? diagnoseAllLines[currentLineIdx] : null;
 
   return (
     <div className="code-block">
@@ -191,62 +213,32 @@ const DiagnoseVisual = ({ isInView }) => {
         <span className="ml-3 font-mono text-xs text-[hsl(var(--code-dim))]">Diagnosis Report</span>
       </div>
       <div className="p-5 space-y-4">
-        {/* Code block area */}
-        <div className="rounded-lg bg-[hsl(222,47%,4%)] border border-[hsl(220,20%,14%)] p-4">
-          {/* Before code (dimmed) */}
-          <div className="font-mono text-xs sm:text-sm leading-relaxed">
-            {beforeCode.slice(0, beforeVisible).map((line, i) => (
-              <motion.div
-                key={`before-${i}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.3 }}
-                className={codeColorMap[line.color]}
-              >
-                {line.text}
-              </motion.div>
-            ))}
-          </div>
+        <div
+          ref={scrollRef}
+          className="font-mono text-xs sm:text-sm leading-relaxed min-h-[220px] max-h-[280px] overflow-y-auto terminal-scrollbar space-y-0.5"
+        >
+          {/* Completed lines */}
+          {completedLines.map((line, i) => (
+            <div key={i} className={diagnoseColorMap[line.color] || 'text-[hsl(210,40%,92%)]'}>
+              {line.text || '\u00A0'}
+            </div>
+          ))}
 
-          {/* Divider */}
-          {beforeVisible >= beforeCode.length && afterVisible > 0 && (
-            <motion.div
-              initial={{ opacity: 0, scaleX: 0 }}
-              animate={{ opacity: 1, scaleX: 1 }}
-              transition={{ duration: 0.4 }}
-              className="my-3 h-px bg-gradient-to-r from-transparent via-[hsl(84,84%,55%,0.4)] to-transparent origin-left"
-            />
+          {/* Currently typing line */}
+          {currentLine && (
+            <div className={diagnoseColorMap[currentLine.color] || 'text-[hsl(210,40%,92%)]'}>
+              {currentLine.text.slice(0, typedChars)}
+              <span className={cursorOn ? 'opacity-100' : 'opacity-0'}>{'\u2588'}</span>
+            </div>
           )}
 
-          {/* After code (highlighted) */}
-          <div className="font-mono text-xs sm:text-sm leading-relaxed">
-            {afterCode.slice(0, afterVisible).map((line, i) => (
-              <motion.div
-                key={`after-${i}`}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
-                className={codeColorMap[line.color]}
-              >
-                {line.text}
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* Explanation text */}
-        <div className="space-y-2">
-          {explanationLines.slice(0, explanationVisible).map((line, i) => (
-            <motion.p
-              key={i}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: 'easeOut' }}
-              className="font-body text-xs sm:text-sm text-[hsl(var(--fg-muted))] leading-relaxed"
-            >
-              {line || '\u00A0'}
-            </motion.p>
-          ))}
+          {/* Idle cursor */}
+          {!currentLine && completedLines.length > 0 && !showInput && (
+            <div className="text-[hsl(84,84%,55%)] mt-1">
+              <span className="mr-1">{'\u25B6'}</span>
+              <span className={cursorOn ? 'opacity-100' : 'opacity-0'}>{'\u2588'}</span>
+            </div>
+          )}
         </div>
 
         {/* Input field */}
@@ -256,11 +248,10 @@ const DiagnoseVisual = ({ isInView }) => {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="relative"
             >
               <div className="w-full px-4 py-2.5 rounded-lg bg-[hsl(222,47%,4%)] border border-[hsl(220,20%,18%)] font-mono text-xs sm:text-sm text-[hsl(var(--fg-muted),0.5)]">
                 {inputText}
-                <span className="animate-pulse text-[hsl(var(--primary))]">{'\u2588'}</span>
+                <span className={cursorOn ? 'opacity-100 text-[hsl(var(--primary))]' : 'opacity-0'}>{'\u2588'}</span>
               </div>
             </motion.div>
           )}
@@ -297,7 +288,6 @@ const PatchVisual = ({ isInView }) => {
   useEffect(() => {
     if (!isInView) return;
     let cancelled = false;
-
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
     const run = async () => {
@@ -305,9 +295,9 @@ const PatchVisual = ({ isInView }) => {
       for (let i = 1; i <= ptxInstructions.length; i++) {
         if (cancelled) return;
         setVisibleCount(i);
-        await wait(140);
+        await wait(200);
       }
-      await wait(500);
+      await wait(600);
       if (!cancelled) setShowFooter(true);
     };
 
@@ -322,44 +312,56 @@ const PatchVisual = ({ isInView }) => {
       {/* Header bar */}
       <div className="flex items-center justify-between px-4 py-3 rounded-t-[var(--radius)] bg-[hsl(var(--bg-elev-2))] border border-[hsl(var(--border))] border-b-0">
         <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-[hsl(var(--fg-muted))]">PTX Output</span>
-        <span className="font-mono text-[10px] text-[hsl(var(--fg-muted))] tabular-nums">{visibleCount} Instructions</span>
+        <span className="font-mono text-[10px] text-[hsl(var(--fg-muted))] tabular-nums">{visibleCount} / 14 Instructions</span>
       </div>
 
-      {/* Instructions list */}
-      <div className="rounded-b-[var(--radius)] bg-[hsl(var(--bg-elev-1))] border border-[hsl(var(--border))] border-t-0 divide-y divide-[hsl(var(--border),0.4)] overflow-hidden">
-        {ptxInstructions.slice(0, visibleCount).map((line) => (
-          <motion.div
-            key={line.num}
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="flex items-center px-4 py-2 gap-3 group hover:bg-[hsl(var(--bg-elev-2),0.5)] transition-colors"
-          >
-            {/* Line number */}
-            <span className="font-mono text-[11px] text-[hsl(var(--fg-muted),0.35)] tabular-nums w-5 text-right flex-shrink-0">
-              {line.num}
-            </span>
+      {/* Instructions list — cascade down */}
+      <div className="rounded-b-[var(--radius)] bg-[hsl(var(--bg-elev-1))] border border-[hsl(var(--border))] border-t-0 overflow-hidden">
+        {ptxInstructions.map((line, i) => {
+          const isVisible = i < visibleCount;
+          return (
+            <motion.div
+              key={line.num}
+              initial={{ opacity: 0, height: 0, y: -20 }}
+              animate={isVisible
+                ? { opacity: 1, height: 'auto', y: 0 }
+                : { opacity: 0, height: 0, y: -20 }
+              }
+              transition={{
+                duration: 0.35,
+                ease: [0.22, 1, 0.36, 1],
+                height: { duration: 0.3 },
+              }}
+              className="overflow-hidden border-b border-[hsl(var(--border),0.3)] last:border-b-0"
+            >
+              <div className="flex items-center px-4 py-2.5 gap-3 group hover:bg-[hsl(var(--bg-elev-2),0.5)] transition-colors">
+                {/* Line number */}
+                <span className="font-mono text-[11px] text-[hsl(var(--fg-muted),0.35)] tabular-nums w-5 text-right flex-shrink-0">
+                  {line.num}
+                </span>
 
-            {/* Instruction text */}
-            <span className="font-mono text-xs sm:text-sm text-[hsl(var(--code-fg))] flex-grow min-w-0 truncate">
-              {line.instr}
-            </span>
+                {/* Instruction text */}
+                <span className="font-mono text-xs sm:text-sm text-[hsl(var(--code-fg))] flex-grow min-w-0 truncate">
+                  {line.instr}
+                </span>
 
-            {/* Cycle bar */}
-            <div className="flex items-center gap-2 flex-shrink-0 w-[80px]">
-              <div className="flex-grow h-1 rounded-full bg-[hsl(var(--bg))] overflow-hidden">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${(line.cycles / maxCycles) * 100}%` }}
-                  transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                  className={`h-full rounded-full ${
-                    line.cycles > 80 ? 'bg-red-400' : line.cycles > 20 ? 'bg-yellow-400' : 'bg-[hsl(var(--primary))]'
-                  }`}
-                />
+                {/* Cycle bar */}
+                <div className="flex items-center gap-2 flex-shrink-0 w-[80px]">
+                  <div className="flex-grow h-1.5 rounded-full bg-[hsl(var(--bg))] overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={isVisible ? { width: `${(line.cycles / maxCycles) * 100}%` } : { width: 0 }}
+                      transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                      className={`h-full rounded-full ${
+                        line.cycles > 80 ? 'bg-red-400' : line.cycles > 20 ? 'bg-yellow-400' : 'bg-[hsl(var(--primary))]'
+                      }`}
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        ))}
+            </motion.div>
+          );
+        })}
       </div>
 
       {/* Footer */}
@@ -411,23 +413,25 @@ const sandboxSequence = [
 ];
 
 const SandboxVisual = ({ isInView }) => {
-  const [lines, setLines] = useState([]);
-  const [typingParts, setTypingParts] = useState(null);
-  const [typingIndex, setTypingIndex] = useState(0);
+  const [completedLines, setCompletedLines] = useState([]);
+  const [typingText, setTypingText] = useState('');
+  const [cursorOn, setCursorOn] = useState(true);
   const scrollRef = useRef(null);
+
+  useEffect(() => {
+    const id = setInterval(() => setCursorOn(v => !v), 530);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (!isInView) return;
     let cancelled = false;
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
-    const typeCommand = async (parts) => {
-      // Build the full text first, then type character by character
-      const fullText = parts.map(p => p.text).join('');
-      for (let i = 0; i <= fullText.length; i++) {
+    const typeStr = async (text) => {
+      for (let i = 0; i <= text.length; i++) {
         if (cancelled) return;
-        setTypingParts(parts);
-        setTypingIndex(i);
+        setTypingText(text.slice(0, i));
         await wait(18 + Math.random() * 14);
       }
     };
@@ -439,20 +443,18 @@ const SandboxVisual = ({ isInView }) => {
         if (cancelled) return;
 
         if (item.type === 'cmd') {
-          // Type the command
-          await typeCommand(item.parts);
+          const fullText = item.parts.map(p => p.text).join('');
+          await typeStr(fullText);
           if (cancelled) return;
           await wait(300);
-          // Move to rendered lines
-          setLines(prev => [...prev, { type: 'cmd', parts: item.parts }]);
-          setTypingParts(null);
-          setTypingIndex(0);
+          setCompletedLines(prev => [...prev, { type: 'cmd', parts: item.parts }]);
+          setTypingText('');
         }
 
         if (item.type === 'response') {
           await wait(item.wait);
           if (cancelled) return;
-          setLines(prev => [...prev, { type: 'response', text: item.text, color: item.color, time: item.time }]);
+          setCompletedLines(prev => [...prev, { type: 'response', text: item.text, color: item.color, time: item.time }]);
         }
 
         if (item.type === 'blank') {
@@ -465,10 +467,9 @@ const SandboxVisual = ({ isInView }) => {
     return () => { cancelled = true; };
   }, [isInView]);
 
-  // Auto-scroll
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-  }, [lines, typingIndex]);
+  }, [completedLines, typingText]);
 
   const renderCmdParts = (parts) => (
     <span>
@@ -483,35 +484,6 @@ const SandboxVisual = ({ isInView }) => {
       })}
     </span>
   );
-
-  // Build the currently typing text (character by character across parts)
-  const renderTyping = () => {
-    if (!typingParts) return null;
-    const fullText = typingParts.map(p => p.text).join('');
-    const visibleText = fullText.slice(0, typingIndex);
-
-    let charCount = 0;
-    return (
-      <span>
-        {typingParts.map((part, pi) => {
-          const start = charCount;
-          charCount += part.text.length;
-          const partVisible = visibleText.slice(start, start + part.text.length);
-
-          if (partVisible.length === 0) return null;
-
-          if (part.color === 'badge-green' && partVisible === part.text) {
-            return <span key={pi} className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-[hsl(84,84%,55%,0.2)] text-[hsl(84,84%,55%)] border border-[hsl(84,84%,55%,0.3)]">{partVisible}</span>;
-          }
-          if (part.color === 'badge-red' && partVisible === part.text) {
-            return <span key={pi} className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-[rgba(239,68,68,0.2)] text-[rgb(248,113,113)] border border-[rgba(239,68,68,0.3)]">{partVisible}</span>;
-          }
-          return <span key={pi} className="text-[hsl(210,40%,92%)]">{partVisible}</span>;
-        })}
-        <span className="animate-pulse text-[hsl(var(--primary))]">{'\u2588'}</span>
-      </span>
-    );
-  };
 
   const responseColorMap = {
     green: 'text-[hsl(84,84%,55%)]',
@@ -537,7 +509,7 @@ const SandboxVisual = ({ isInView }) => {
         </div>
 
         <div ref={scrollRef} className="p-4 font-mono text-xs sm:text-sm leading-relaxed space-y-1 min-h-[240px] max-h-[300px] overflow-y-auto terminal-scrollbar">
-          {lines.map((line, i) => (
+          {completedLines.map((line, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, x: -6 }}
@@ -558,15 +530,18 @@ const SandboxVisual = ({ isInView }) => {
           ))}
 
           {/* Currently typing */}
-          {typingParts && (
-            <div className="mt-2">{renderTyping()}</div>
+          {typingText && (
+            <div className="text-[hsl(210,40%,92%)] mt-2">
+              {typingText}
+              <span className={cursorOn ? 'opacity-100 text-[hsl(var(--primary))]' : 'opacity-0'}>{'\u2588'}</span>
+            </div>
           )}
 
           {/* Idle cursor */}
-          {!typingParts && lines.length > 0 && lines.length < sandboxSequence.filter(s => s.type !== 'blank').length && (
+          {!typingText && completedLines.length > 0 && completedLines.length < sandboxSequence.filter(s => s.type !== 'blank').length && (
             <div className="text-[hsl(84,84%,55%)] mt-2">
               <span className="mr-1">{'\u25B6'}</span>
-              <span className="animate-pulse">{'\u2588'}</span>
+              <span className={cursorOn ? 'opacity-100' : 'opacity-0'}>{'\u2588'}</span>
             </div>
           )}
         </div>
